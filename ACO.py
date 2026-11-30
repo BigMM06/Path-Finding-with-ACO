@@ -28,6 +28,7 @@ class ACO:
         self.best_path = None
         self.best_moveset = None
         self.best_cost = float("inf")
+        self.best_found_step = None
 
         self.pheromones = np.ones(
             (self.problem.row, self.problem.column, 4),
@@ -249,6 +250,10 @@ class ACO:
                         self.best_path = ant.visited.copy()
 
                         self.best_moveset = ant.path.copy()
+
+                        # The successful-path event is saved immediately below.
+                        # Store its 1-based position in history for the visualization.
+                        self.best_found_step = len(self.history) + 1
 
                         print("A better path founded!")
 
