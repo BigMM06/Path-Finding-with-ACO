@@ -2,7 +2,6 @@ import ACO
 import Problem
 from visualization import show_visualization
 
-
 row = int(input("Enter row count: "))
 column = int(input("Enter column count: "))
 
@@ -45,6 +44,13 @@ algorithm = ACO.ACO(
 best_path, best_moveset, best_cost = algorithm.run()
 
 if best_path is None:
+    print("No path found!")
+else:
+    print("Best path:", best_path)
+    print("Best moves:", best_moveset)
+    print("Best cost:", best_cost)
+    
+if best_path == None:
     print("No path found!")
 else:
     print("Best path:", best_path)

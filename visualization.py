@@ -149,7 +149,7 @@ def draw_pheromones(ax, pheromones, position):
 def show_visualization(problem, algorithm):
 
     history = algorithm.history
-    steps_before_best = 10  # Jump to 3 history steps before the best path was found
+    steps_before_best = 10
 
     if not history:
         print("There are no steps to display.")
