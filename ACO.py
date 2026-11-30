@@ -54,6 +54,9 @@ class ACO:
 
                             self.pheromones[row][column][index] = 0
 
+        # Moves that do not lead into a wall (used by the pheromone floor)
+        self.open_moves = self.pheromones > 0
+
     # ADDED: Save ant position and pheromone values
     def save_step(self, iteration, ant_number, ant, status):
 
@@ -87,21 +90,7 @@ class ACO:
 
                 self.pheromones[path[i][0]][path[i][1]][index] += self.Q / distance
 
-                for row in range(self.problem.row):
-                    for column in range(self.problem.column):
-                        for move in range(4):
-                            coordinate = (
-                                self.problem.grid[row][column]
-                                + Problem.VALID_MOVES[move][0],
-                                self.problem.grid[row][column]
-                                + Problem.VALID_MOVES[move][1],
-                            )
-                            if (
-                                self.problem.is_inside(coordinate)
-                                and self.problem.grid[coordinate[0]][coordinate[1]] == 0
-                                and self.pheromones[row][column][move] <= 0
-                            ):
-                                self.pheromones[row][column][move] = 0.01
+        self.pheromones[self.open_moves & (self.pheromones < 0.01)] = 0.01
 
     def calculate_probability_numerator(
         self, ant: Ant.Ant, coordinate: tuple, move_index: int
