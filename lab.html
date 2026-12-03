@@ -1,0 +1,447 @@
+<title>آزمایشگاه کلونی مورچه‌ها</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Lalezar&display=swap">
+<style>
+/* Layout: control column | live grid | live charts; a parameter-sweep bench below. Dark-first, warm "ant soil" tones. */
+:root{
+  --bg:#1C1814; --panel:#251F1A; --panel2:#2C251F; --line:#3A3028; --ink:#F4ECE1; --soft:#C9BBA8; --muted:#9C8E7D;
+  --amber:#CC8030; --glow:#FFC56B; --teal:#22A399; --violet:#9575DD; --coral:#DE5B57;
+  --cell:#241E19; --wall:#5A4A3C; --grid:#2F2822;
+  --head:"Lalezar","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,"Courier New",monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:#F6F1EA; --panel:#FFFDF9; --panel2:#F1EADF; --line:#E0D5C6; --ink:#2A2018; --soft:#4F4335; --muted:#7A6B5A;
+  --amber:#B0611B; --glow:#8A4A10; --teal:#00897D; --violet:#6E4FC0; --coral:#BF3B37;
+  --cell:#EFE7DC; --wall:#8C7A66; --grid:#E2D8CB; color-scheme:light}}
+:root[data-theme="light"]{
+  --bg:#F6F1EA; --panel:#FFFDF9; --panel2:#F1EADF; --line:#E0D5C6; --ink:#2A2018; --soft:#4F4335; --muted:#7A6B5A;
+  --amber:#B0611B; --glow:#8A4A10; --teal:#00897D; --violet:#6E4FC0; --coral:#BF3B37;
+  --cell:#EFE7DC; --wall:#8C7A66; --grid:#E2D8CB; color-scheme:light}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.7;margin:0}
+.wrap{max-width:1440px;margin:0 auto;padding-block:24px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+h1,h2,h3{font-family:var(--head);font-weight:400;margin:0;line-height:1.3;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,40px)} h2{font-size:26px} h3{font-size:20px}
+p{margin:0}
+.en,.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)} .soft{color:var(--soft)}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+header p{max-width:70ch;color:var(--soft)}
+.main{display:grid;grid-template-columns:300px minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.ctl{display:flex;flex-direction:column;gap:2px}
+.ctl .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ctl label{font-weight:500}
+.ctl .val{font-family:var(--mono);color:var(--glow);font-size:15px}
+.ctl small{color:var(--muted);font-size:12.5px;line-height:1.5}
+input[type=range]{width:100%;accent-color:var(--amber);direction:ltr}
+select,input[type=number],input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+input[type=text].mono,input[type=number]{direction:ltr;text-align:left;font-family:var(--mono)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-weight:500;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 16px;cursor:pointer}
+button:hover{border-color:var(--amber)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+button.primary{background:var(--amber);border-color:var(--amber);color:#1C1814}
+button.on{border-color:var(--teal);color:var(--teal)}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.presets button{border-radius:8px;padding:6px 8px;font-size:13.5px}
+.sep{border-top:1px solid var(--line)}
+.stage{display:flex;flex-direction:column;gap:10px}
+.canvasbox{position:relative;width:100%;aspect-ratio:1/1;max-width:100%;background:var(--cell);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+canvas{display:block;width:100%;height:100%;cursor:crosshair}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:0}
+.stat b{display:block;font-family:var(--mono);font-size:22px;font-weight:500;color:var(--ink);direction:ltr;text-align:right}
+.stat span{font-size:12.5px;color:var(--muted)}
+.legendrow{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--soft)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:6px;vertical-align:-1px}
+.chart{width:100%;height:auto;display:block;direction:ltr}
+.chart text{font-family:var(--mono);font-size:12px;fill:var(--muted)}
+.runs{width:100%;border-collapse:collapse;font-size:13.5px}
+.runs th,.runs td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.runs th{color:var(--muted);font-weight:500}
+.tablebox{overflow-x:auto}
+.bench{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start}
+.progress{height:6px;background:var(--panel2);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--teal)}
+.hint{font-size:13px;color:var(--muted)}
+.tip{background:var(--panel2);border-radius:10px;padding:10px 12px;font-size:13.5px;color:var(--soft)}
+@media (max-width:1180px){.main{grid-template-columns:280px minmax(0,1fr)} .charts{grid-column:1/-1}}
+@media (max-width:760px){.main,.bench{grid-template-columns:minmax(0,1fr)} .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+
+<div class="wrap" dir="rtl" lang="fa">
+<header>
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <h1>آزمایشگاه زنده‌ی کلونی مورچه‌ها</h1>
+    <p>همان الگوریتم <span class="en mono">ACO.py</span> پروژه، این بار در مرورگر. پارامترها را حین اجرا عوض کنید و ببینید فرومون، مسیرها و نمودارها همان لحظه چطور تغییر می‌کنند. پایین صفحه هم می‌توانید یک پارامتر را روی چند مقدار و چند seed آزمون کنید.</p>
+  </div>
+  <button id="themeBtn" type="button">روشن / تیره</button>
+</header>
+
+<div class="main">
+  <!-- controls -->
+  <div class="panel" aria-label="تنظیمات">
+    <div class="ctl"><label for="prob">مسئله</label><select id="prob"></select></div>
+    <div class="presets" role="group" aria-label="تنظیم‌های آماده">
+      <button type="button" data-preset="main">پیش‌فرض <span class="en mono">Main.py</span></button>
+      <button type="button" data-preset="tuned">تنظیم‌شده</button>
+      <button type="button" data-preset="a0">بدون فرومون <span class="en">(α=0)</span></button>
+      <button type="button" data-preset="b0">بدون فاصله <span class="en">(β=0)</span></button>
+    </div>
+    <div class="sep"></div>
+    <div class="ctl"><div class="top"><label for="alpha">وزن فرومون <span class="en">α</span></label><span class="val" id="alphaV"></span></div><input id="alpha" type="range" min="0" max="5" step="0.1"><small>بیشتر یعنی پیروی بیشتر از تجربه‌ی کلونی</small></div>
+    <div class="ctl"><div class="top"><label for="beta">وزن فاصله <span class="en">β</span></label><span class="val" id="betaV"></span></div><input id="beta" type="range" min="0" max="5" step="0.1"><small>بیشتر یعنی حرکت حریصانه‌تر به سمت مقصد</small></div>
+    <div class="ctl"><div class="top"><label for="rho">نرخ تبخیر <span class="en">ρ</span></label><span class="val" id="rhoV"></span></div><input id="rho" type="range" min="0.01" max="0.99" step="0.01"><small>بیشتر یعنی فراموشی سریع‌تر</small></div>
+    <div class="ctl"><div class="top"><label for="q">مقدار فرومون <span class="en">Q</span></label><span class="val" id="qV"></span></div><input id="q" type="range" min="-1" max="3" step="0.25"><small>هر مورچه‌ی رسیده <span class="en">Q / L</span> اضافه می‌کند (مقیاس لگاریتمی)</small></div>
+    <div class="ctl"><div class="top"><label for="ants">تعداد مورچه</label><span class="val" id="antsV"></span></div><input id="ants" type="range" min="1" max="100" step="1"></div>
+    <div class="ctl"><div class="top"><label for="iters">تعداد تکرار</label><span class="val" id="itersV"></span></div><input id="iters" type="range" min="5" max="300" step="5"></div>
+    <div class="ctl"><div class="top"><label for="speed">سرعت نمایش</label><span class="val" id="speedV"></span></div><input id="speed" type="range" min="1" max="7" step="1"></div>
+    <div class="ctl"><label for="seed">seed</label><input id="seed" type="number" min="1" step="1"></div>
+    <div class="btns">
+      <button id="runBtn" class="primary" type="button">اجرا</button>
+      <button id="stepBtn" type="button">یک تکرار</button>
+      <button id="resetBtn" type="button">از اول</button>
+    </div>
+    <p class="hint">تغییر پارامتر حین اجرا همان لحظه روی مورچه‌ها اثر می‌گذارد. مسئله یا <span class="en">seed</span> را که عوض کنید اجرا از اول شروع می‌شود. روی جدول کلیک کنید تا دیوار بگذارید یا بردارید.</p>
+  </div>
+
+  <!-- live grid -->
+  <div class="stage">
+    <div class="canvasbox"><canvas id="cv" aria-label="جدول، فرومون و مسیرها"></canvas></div>
+    <div class="legendrow">
+      <span><i class="sw" style="background:var(--teal)"></i>شروع</span>
+      <span><i class="sw" style="background:var(--coral)"></i>مقصد</span>
+      <span><i class="sw" style="background:var(--glow)"></i>فرومون (روشن‌تر = بیشتر)</span>
+      <span><i class="sw" style="background:var(--ink)"></i>بهترین مسیر تا الان</span>
+      <span><i class="sw" style="background:var(--violet)"></i>مسیرهای این تکرار</span>
+      <span>✕ مورچه‌ی حذف‌شده</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>تکرار</span><b id="sIt">0</b></div>
+      <div class="stat"><span>بهترین طول</span><b id="sBest">-</b></div>
+      <div class="stat"><span>کوتاه‌ترین ممکن (BFS)</span><b id="sOpt">-</b></div>
+      <div class="stat"><span>فاصله تا بهینه</span><b id="sGap">-</b></div>
+      <div class="stat"><span>مورچه‌های رسیده در این تکرار</span><b id="sSucc">-</b></div>
+      <div class="stat"><span>مورچه‌های حذف‌شده در این تکرار</span><b id="sFail">-</b></div>
+    </div>
+  </div>
+
+  <!-- live charts -->
+  <div class="panel charts">
+    <h3>طول بهترین مسیر در هر تکرار</h3>
+    <svg id="chBest" class="chart" viewBox="0 0 520 230" role="img" aria-label="نمودار طول بهترین مسیر"></svg>
+    <h3>درصد مورچه‌هایی که به مقصد رسیدند</h3>
+    <svg id="chSucc" class="chart" viewBox="0 0 520 190" role="img" aria-label="نمودار درصد مورچه‌های رسیده"></svg>
+    <div class="legendrow" id="runLegend"></div>
+    <div class="tablebox"><table class="runs" id="runTable"></table></div>
+    <p class="hint">هر اجرای تمام‌شده برای مقایسه نگه داشته می‌شود (حداکثر چهار اجرا). خط پررنگ اجرای فعلی است.</p>
+  </div>
+</div>
+
+<!-- sweep bench -->
+<section class="bench" aria-labelledby="benchTitle">
+  <div class="panel">
+    <h2 id="benchTitle">آزمون یک پارامتر</h2>
+    <p class="soft">یک پارامتر را روی چند مقدار عوض می‌کند و هر مقدار را با چند <span class="en">seed</span> اجرا می‌کند. بقیه‌ی پارامترها و مسئله همان‌هایی است که بالا انتخاب کرده‌اید.</p>
+    <div class="ctl"><label for="swParam">پارامتر</label><select id="swParam">
+      <option value="alpha">α · وزن فرومون</option><option value="beta">β · وزن فاصله</option><option value="rho">ρ · نرخ تبخیر</option>
+      <option value="Q">Q · مقدار فرومون</option><option value="ants">تعداد مورچه</option><option value="iters">تعداد تکرار</option></select></div>
+    <div class="ctl"><label for="swVals">مقدارها (با کاما)</label><input id="swVals" type="text" class="mono"></div>
+    <div class="ctl"><div class="top"><label for="swSeeds">تعداد seed برای هر مقدار</label><span class="val" id="swSeedsV"></span></div><input id="swSeeds" type="range" min="1" max="20" step="1"></div>
+    <div class="btns"><button id="swBtn" class="primary" type="button">اجرای آزمون</button></div>
+    <div class="progress"><i id="swProg"></i></div>
+    <p class="hint" id="swNote"></p>
+  </div>
+  <div class="panel">
+    <h3 id="swTitle">نتیجه‌ی آزمون</h3>
+    <svg id="chSweep" class="chart" viewBox="0 0 760 300" role="img" aria-label="نمودار نتیجه‌ی آزمون پارامتر"></svg>
+    <div class="legendrow">
+      <span><i class="sw" style="background:var(--amber)"></i>میانگین فاصله تا بهینه (٪)</span>
+      <span><i class="sw" style="background:var(--teal)"></i>مورچه‌های رسیده (٪)</span>
+      <span><i class="sw" style="background:var(--violet)"></i>اجراهایی که مسیر پیدا کردند (٪)</span>
+    </div>
+    <div class="tablebox"><table class="runs" id="swTable"></table></div>
+  </div>
+</section>
+</div>
+
+<script>
+// JavaScript port of the project's ACO.py / Ant.py (original version, no changes to the rules):
+//  - pheromone starts at 1, directions into a wall are 0
+//  - an ant never revisits a cell; if no move has positive weight it is dropped ("looped")
+//  - weight = tau^alpha * (1 / (manhattan(next, dest) + 1))^beta, roulette choice
+//  - after all ants: tau *= (1 - rho); every ant that arrived adds Q / L on its path
+// Moves are in Problem.VALID_MOVES order: up, down, left, right.
+var DR = [-1, 1, 0, 0], DC = [0, 0, -1, 1];
+
+function acoRng(seed) {
+  var a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function acoProblem(P) {
+  var R = P.rows, C = P.cols, g = new Uint8Array(R * C);
+  for (var i = 0; i < P.walls.length; i++) g[P.walls[i][0] * C + P.walls[i][1]] = 1;
+  var s = P.start[0] * C + P.start[1], d = P.dest[0] * C + P.dest[1];
+  g[s] = 0; g[d] = 0;
+  return { R: R, C: C, g: g, s: s, d: d, dr: P.dest[0], dc: P.dest[1] };
+}
+
+function acoBfs(p) {
+  var dist = new Int32Array(p.R * p.C).fill(-1), q = [p.s], h = 0;
+  dist[p.s] = 0;
+  while (h < q.length) {
+    var u = q[h++], r = (u / p.C) | 0, c = u % p.C;
+    if (u === p.d) return dist[u];
+    for (var k = 0; k < 4; k++) {
+      var rr = r + DR[k], cc = c + DC[k];
+      if (rr < 0 || rr >= p.R || cc < 0 || cc >= p.C) continue;
+      var v = rr * p.C + cc;
+      if (p.g[v] || dist[v] >= 0) continue;
+      dist[v] = dist[u] + 1; q.push(v);
+    }
+  }
+  return null;
+}
+
+function Colony(p, o, seed) {
+  this.p = p; this.o = o; this.rand = acoRng(seed);
+  var R = p.R, C = p.C, ph = new Float64Array(R * C * 4).fill(1);
+  for (var i = 0; i < R * C; i++) {
+    if (p.g[i]) continue;
+    var r = (i / C) | 0, c = i % C;
+    for (var k = 0; k < 4; k++) {
+      var rr = r + DR[k], cc = c + DC[k];
+      if (rr >= 0 && rr < R && cc >= 0 && cc < C && p.g[rr * C + cc]) ph[i * 4 + k] = 0;
+    }
+  }
+  this.ph = ph; this.best = null; this.bestLen = Infinity; this.it = 0;
+  this.curve = []; this.succ = []; this.paths = []; this.fails = [];
+}
+
+Colony.prototype.walk = function () {
+  var p = this.p, o = this.o, C = p.C, R = p.R, pos = p.s;
+  var path = [pos], dirs = [], seen = new Uint8Array(R * C), w = [0, 0, 0, 0], nb = [0, 0, 0, 0];
+  seen[pos] = 1;
+  while (pos !== p.d) {
+    var r = (pos / C) | 0, c = pos % C, n = 0, sum = 0;
+    for (var k = 0; k < 4; k++) {
+      var rr = r + DR[k], cc = c + DC[k];
+      if (rr < 0 || rr >= R || cc < 0 || cc >= C || p.g[rr * C + cc]) continue;
+      var q = rr * C + cc;
+      nb[n] = k;
+      w[n] = seen[q] ? 0 : Math.pow(this.ph[pos * 4 + k], o.alpha) *
+        Math.pow(1 / (Math.abs(rr - p.dr) + Math.abs(cc - p.dc) + 1), o.beta);
+      sum += w[n]; n++;
+    }
+    if (n === 0 || !(sum > 0)) return { ok: false, path: path, dirs: dirs };
+    var x = this.rand() * sum, j = -1, last = -1;
+    for (var m = 0; m < n; m++) {
+      if (w[m] > 0) last = m;
+      x -= w[m];
+      if (x < 0 && w[m] > 0) { j = m; break; }
+    }
+    if (j < 0) j = last;
+    var kk = nb[j];
+    dirs.push(kk);
+    pos = (r + DR[kk]) * C + (c + DC[kk]);
+    seen[pos] = 1; path.push(pos);
+  }
+  return { ok: true, path: path, dirs: dirs };
+};
+
+Colony.prototype.iterate = function () {
+  var o = this.o, ok = [], fails = [];
+  for (var a = 0; a < o.ants; a++) {
+    var res = this.walk();
+    if (res.ok) {
+      ok.push(res);
+      var L = res.dirs.length;
+      if (L < this.bestLen) { this.bestLen = L; this.best = res.path.slice(); }
+    } else fails.push(res.path[res.path.length - 1]);
+  }
+  var ph = this.ph, f = 1 - o.rho;
+  for (var i = 0; i < ph.length; i++) ph[i] *= f;
+  for (var t = 0; t < ok.length; t++) {
+    var P = ok[t].path, D = ok[t].dirs, add = o.Q / D.length;
+    for (var s = 0; s < D.length; s++) ph[P[s] * 4 + D[s]] += add;
+  }
+  this.it++;
+  this.paths = ok; this.fails = fails;
+  this.curve.push(this.bestLen);
+  this.succ.push(100 * ok.length / o.ants);
+};
+
+// strongest direction leaving each cell (what the heat maps show)
+Colony.prototype.cellPher = function () {
+  var n = this.p.R * this.p.C, out = new Float64Array(n), ph = this.ph;
+  for (var i = 0; i < n; i++) {
+    var m = ph[i * 4];
+    for (var k = 1; k < 4; k++) if (ph[i * 4 + k] > m) m = ph[i * 4 + k];
+    out[i] = m;
+  }
+  return out;
+};
+
+if (typeof module !== "undefined") module.exports = { Colony: Colony, acoProblem: acoProblem, acoBfs: acoBfs, acoRng: acoRng };
+
+var PROBLEMS = {"open_10x10":{"rows":10,"cols":10,"start":[0,0],"dest":[9,9],"walls":[],"optimum":18},"wall_gap_15x15":{"rows":15,"cols":15,"start":[0,0],"dest":[14,0],"walls":[[7,0],[7,1],[7,2],[7,3],[7,4],[7,5],[7,6],[7,7],[7,8],[7,9],[7,10],[7,11],[7,12],[7,14]],"optimum":40},"u_trap_20x20":{"rows":20,"cols":20,"start":[2,9],"dest":[18,9],"walls":[[3,4],[3,15],[4,4],[4,15],[5,4],[5,15],[6,4],[6,15],[7,4],[7,15],[8,4],[8,15],[9,4],[9,15],[10,4],[10,5],[10,6],[10,7],[10,8],[10,9],[10,10],[10,11],[10,12],[10,13],[10,14],[10,15]],"optimum":28},"random_20x20":{"rows":20,"cols":20,"start":[0,0],"dest":[19,19],"walls":[[0,3],[0,6],[1,0],[1,1],[1,3],[1,4],[1,11],[1,12],[1,13],[1,15],[1,17],[1,19],[2,6],[2,12],[2,15],[3,3],[3,5],[3,7],[3,9],[3,14],[3,19],[4,0],[4,3],[4,9],[4,10],[4,16],[4,18],[4,19],[5,12],[5,14],[5,17],[6,0],[6,5],[6,6],[6,8],[7,6],[7,18],[7,19],[8,0],[8,3],[8,13],[8,14],[8,19],[9,5],[9,6],[9,7],[9,9],[9,10],[9,12],[9,14],[9,16],[10,3],[10,5],[10,9],[10,12],[10,18],[11,1],[11,5],[11,14],[11,15],[11,17],[12,4],[12,6],[12,12],[12,13],[12,16],[13,0],[13,2],[13,3],[13,4],[13,5],[13,11],[13,16],[14,2],[14,5],[14,10],[14,11],[15,1],[15,8],[15,18],[16,1],[16,5],[16,6],[16,8],[16,9],[16,13],[16,15],[16,17],[16,19],[17,4],[17,8],[17,10],[17,11],[17,12],[17,14],[17,15],[17,18],[18,9],[18,10],[18,11],[18,14],[18,16],[19,0],[19,3],[19,4],[19,15],[19,17]],"optimum":38},"maze_15x15":{"rows":15,"cols":15,"start":[0,0],"dest":[14,14],"walls":[[0,3],[1,0],[1,1],[1,3],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[2,1],[2,3],[2,5],[3,1],[3,3],[3,5],[3,7],[3,8],[3,9],[3,10],[3,11],[3,12],[3,13],[4,1],[4,3],[4,5],[4,13],[5,1],[5,3],[5,5],[5,6],[5,7],[5,8],[5,9],[5,10],[5,11],[5,13],[6,1],[6,3],[6,7],[6,13],[7,1],[7,3],[7,4],[7,5],[7,6],[7,7],[7,9],[7,10],[7,11],[7,12],[7,13],[8,1],[8,7],[8,9],[8,13],[9,1],[9,2],[9,3],[9,4],[9,5],[9,7],[9,9],[9,11],[9,13],[10,5],[10,7],[10,11],[10,13],[11,1],[11,2],[11,3],[11,4],[11,5],[11,7],[11,8],[11,9],[11,10],[11,11],[11,13],[12,1],[12,5],[12,7],[12,13],[13,1],[13,3],[13,5],[13,7],[13,9],[13,10],[13,11],[13,12],[13,13],[14,3],[14,9]],"optimum":76},"random_30x30":{"rows":30,"cols":30,"start":[0,0],"dest":[29,29],"walls":[[0,3],[0,4],[0,6],[0,7],[0,14],[0,29],[1,2],[1,5],[1,10],[1,17],[1,18],[1,22],[1,23],[1,28],[1,29],[2,0],[2,3],[2,5],[2,6],[2,9],[2,11],[2,12],[2,13],[2,27],[2,28],[3,8],[3,10],[3,15],[3,17],[3,19],[3,22],[3,25],[3,27],[4,0],[4,1],[4,7],[4,11],[4,12],[4,17],[4,20],[4,22],[5,0],[5,18],[5,21],[5,22],[6,3],[6,11],[6,18],[6,21],[6,26],[7,1],[7,4],[7,5],[7,6],[7,9],[7,12],[7,25],[7,26],[7,29],[8,0],[8,5],[8,6],[8,16],[8,18],[8,23],[9,0],[9,8],[9,10],[9,14],[9,17],[9,18],[10,0],[10,3],[10,9],[10,10],[10,16],[10,17],[10,20],[10,21],[10,27],[10,29],[11,3],[11,17],[11,18],[11,19],[11,25],[11,27],[12,5],[12,7],[12,9],[12,16],[12,18],[13,0],[13,1],[13,7],[13,24],[13,29],[14,2],[14,6],[14,25],[15,4],[15,13],[15,14],[15,17],[15,18],[15,19],[15,28],[16,7],[16,8],[16,9],[16,22],[17,2],[17,7],[17,14],[17,24],[17,25],[18,0],[18,8],[18,11],[18,16],[18,19],[18,27],[19,2],[19,3],[19,13],[19,14],[19,19],[19,22],[19,27],[20,1],[20,2],[20,3],[20,5],[20,6],[20,12],[20,13],[20,15],[20,20],[20,21],[20,25],[21,1],[21,2],[21,10],[21,14],[21,15],[21,21],[21,28],[22,0],[22,8],[22,26],[22,27],[23,4],[23,6],[24,2],[24,5],[24,12],[24,19],[24,20],[24,21],[24,22],[24,28],[25,0],[25,2],[25,3],[25,4],[25,12],[25,16],[25,20],[26,6],[26,12],[26,14],[26,16],[26,20],[27,3],[27,9],[27,11],[27,15],[27,18],[27,23],[27,25],[28,2],[28,8],[28,11],[29,0],[29,9],[29,14],[29,15],[29,26],[29,27]],"optimum":58}};
+var NAMES = {open_10x10:"جدول خالی ۱۰×۱۰", wall_gap_15x15:"دیوار با یک شکاف ۱۵×۱۵", u_trap_20x20:"تله‌ی U ‏۲۰×۲۰",
+  random_20x20:"مانع تصادفی ۲۰×۲۰", maze_15x15:"هزارتو ۱۵×۱۵", random_30x30:"مانع تصادفی ۳۰×۳۰"};
+var PRESETS = {
+  main:{alpha:1,beta:2,rho:0.5,Q:100,ants:10,iters:50},
+  tuned:{alpha:0.5,beta:3,rho:0.1,Q:10,ants:40,iters:50},
+  a0:{alpha:0,beta:2,rho:0.5,Q:100,ants:10,iters:50},
+  b0:{alpha:1,beta:0,rho:0.5,Q:100,ants:10,iters:50}};
+var SWEEP_DEFAULT = {alpha:"0, 0.5, 1, 2, 3, 5", beta:"0, 1, 2, 3, 5", rho:"0.1, 0.3, 0.5, 0.7, 0.9", Q:"1, 10, 100, 1000", ants:"5, 10, 20, 40", iters:"10, 25, 50, 100"};
+var SPEEDS = [1,2,4,8,15,30,0]; // iterations per second, 0 = as fast as possible
+var RUNCOL = ["--amber","--teal","--violet","--coral"];
+var $ = function(id){return document.getElementById(id);};
+var css = function(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();};
+function fmt(v){ if(v===Infinity||v==null||isNaN(v)) return "-"; return (Math.round(v*100)/100).toString(); }
+function qFromSlider(x){ var v=Math.pow(10,+x); return v>=10? Math.round(v): Math.round(v*100)/100; }
+
+var o = Object.assign({}, PRESETS.main), probName = "u_trap_20x20", custom = {}, P, pb, opt, col, timer = null, runs = [], runId = 0;
+
+function setupControls(){
+  var sel=$("prob");
+  Object.keys(PROBLEMS).forEach(function(k){ var op=document.createElement("option"); op.value=k; op.textContent=NAMES[k]||k; sel.appendChild(op); });
+  sel.value=probName;
+  $("seed").value=1; $("speed").value=4; $("swSeeds").value=5;
+  syncSliders();
+  ["alpha","beta","rho","q","ants","iters"].forEach(function(id){ $(id).addEventListener("input", function(){ readSliders(); }); });
+  $("speed").addEventListener("input", function(){ label(); if(timer){ stop(); start(); } });
+  sel.addEventListener("change", function(){ probName=sel.value; load(); });
+  $("seed").addEventListener("change", reset);
+  document.querySelectorAll("[data-preset]").forEach(function(b){ b.addEventListener("click", function(){ Object.assign(o, PRESETS[b.dataset.preset]); syncSliders(); reset(); }); });
+  $("runBtn").addEventListener("click", function(){ timer? stop(): start(); });
+  $("stepBtn").addEventListener("click", function(){ stop(); step(); });
+  $("resetBtn").addEventListener("click", reset);
+  $("swParam").addEventListener("change", function(){ $("swVals").value=SWEEP_DEFAULT[$("swParam").value]; });
+  $("swVals").value=SWEEP_DEFAULT.alpha;
+  $("swSeeds").addEventListener("input", label);
+  $("swBtn").addEventListener("click", sweep);
+  $("cv").addEventListener("click", toggleWall);
+  $("themeBtn").addEventListener("click", function(){ var r=document.documentElement; var dark = r.dataset.theme? r.dataset.theme==="dark" : !matchMedia("(prefers-color-scheme: light)").matches; r.dataset.theme = dark? "light":"dark"; draw(); drawCharts(); if(lastSweep) drawSweep(lastSweep); });
+  window.addEventListener("resize", draw);
+}
+function syncSliders(){ $("alpha").value=o.alpha; $("beta").value=o.beta; $("rho").value=o.rho; $("q").value=Math.log10(o.Q); $("ants").value=o.ants; $("iters").value=o.iters; label(); }
+function readSliders(){ o.alpha=+$("alpha").value; o.beta=+$("beta").value; o.rho=+$("rho").value; o.Q=qFromSlider($("q").value); o.ants=+$("ants").value; o.iters=+$("iters").value; label(); }
+function label(){ $("alphaV").textContent=fmt(o.alpha); $("betaV").textContent=fmt(o.beta); $("rhoV").textContent=fmt(o.rho); $("qV").textContent=fmt(o.Q); $("antsV").textContent=o.ants; $("itersV").textContent=o.iters;
+  var sp=SPEEDS[$("speed").value-1]; $("speedV").textContent= sp? sp+" تکرار در ثانیه" : "حداکثر"; $("swSeedsV").textContent=$("swSeeds").value; }
+
+function currentProblem(){ var base=PROBLEMS[probName], key=probName, extra=custom[key];
+  if(!extra) return base; var walls={}; base.walls.forEach(function(w){walls[w[0]+","+w[1]]=1;});
+  Object.keys(extra).forEach(function(k){ if(extra[k]) walls[k]=1; else delete walls[k]; });
+  return {rows:base.rows, cols:base.cols, start:base.start, dest:base.dest, walls:Object.keys(walls).map(function(k){return k.split(",").map(Number);})}; }
+function load(){ P=currentProblem(); pb=acoProblem(P); opt=acoBfs(pb); reset(); }
+function reset(){ stop(); col=new Colony(pb, o, +$("seed").value||1); runId++; updateStats(); draw(); drawCharts(); }
+function start(){ if(col.it>=o.iters) reset(); $("runBtn").textContent="توقف"; var sp=SPEEDS[$("speed").value-1];
+  if(sp){ timer=setInterval(function(){ step(); }, 1000/sp); } else { timer=setInterval(function(){ for(var i=0;i<5;i++){ if(!step(true)) break; } draw(); updateStats(); drawCharts(); }, 16); } }
+function stop(){ if(timer){ clearInterval(timer); timer=null; } $("runBtn").textContent="اجرا"; }
+function step(quiet){ if(col.it>=o.iters){ finish(); return false; } col.iterate(); if(col.it>=o.iters) finish(); if(!quiet){ draw(); updateStats(); drawCharts(); } return true; }
+function finish(){ stop(); if(col.saved) return; col.saved=true;
+  runs.push({id:runId, prob:probName, o:Object.assign({},o), curve:col.curve.slice(), succ:col.succ.slice(), best:col.bestLen, opt:opt});
+  while(runs.length>4) runs.shift(); updateStats(); drawCharts(); }
+
+function updateStats(){ $("sIt").textContent=col.it+" / "+o.iters; $("sBest").textContent=fmt(col.bestLen); $("sOpt").textContent=opt==null?"بدون مسیر":opt;
+  $("sGap").textContent= (col.bestLen<Infinity&&opt)? fmt(100*(col.bestLen-opt)/opt)+"%" : "-";
+  $("sSucc").textContent= col.it? fmt(col.succ[col.succ.length-1])+"%" : "-"; $("sFail").textContent= col.it? col.fails.length : "-"; }
+
+// ---------- grid drawing
+function draw(){ var cv=$("cv"), box=cv.parentNode, dpr=window.devicePixelRatio||1, W=box.clientWidth; if(!W) return;
+  cv.width=W*dpr; cv.height=W*dpr; var g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0);
+  var R=pb.R, C=pb.C, cs=W/Math.max(R,C), ox=(W-cs*C)/2, oy=(W-cs*R)/2;
+  g.fillStyle=css("--cell"); g.fillRect(0,0,W,W);
+  var heat=col.cellPher(), lo=Infinity, hi=0; for(var i=0;i<R*C;i++){ if(pb.g[i]) continue; var v=heat[i]; if(v>0&&v<lo) lo=v; if(v>hi) hi=v; }
+  var span=Math.max(Math.log(hi/lo), Math.log(100)), glow=css("--glow"), cell=css("--cell");
+  for(var r=0;r<R;r++) for(var c=0;c<C;c++){ var k=r*C+c, x=ox+c*cs, y=oy+r*cs;
+    if(pb.g[k]){ g.fillStyle=css("--wall"); g.fillRect(x,y,cs,cs); continue; }
+    var t= (hi>lo && heat[k]>0)? Math.max(0,Math.min(1,Math.log(heat[k]/lo)/span)) : 0;
+    if(t>0.02){ g.globalAlpha=Math.pow(t,1.6)*0.95; g.fillStyle=glow; g.fillRect(x+0.5,y+0.5,cs-1,cs-1); g.globalAlpha=1; } }
+  g.strokeStyle=css("--grid"); g.lineWidth=1; g.beginPath(); for(var a=1;a<C;a++){ g.moveTo(ox+a*cs,oy); g.lineTo(ox+a*cs,oy+R*cs);} for(var b=1;b<R;b++){ g.moveTo(ox,oy+b*cs); g.lineTo(ox+C*cs,oy+b*cs);} g.stroke();
+  function line(path,color,w,alpha){ if(!path||path.length<2) return; g.globalAlpha=alpha; g.strokeStyle=color; g.lineWidth=w; g.lineJoin="round"; g.lineCap="round"; g.beginPath();
+    path.forEach(function(q,j){ var xx=ox+(q%C+0.5)*cs, yy=oy+((q/C|0)+0.5)*cs; j? g.lineTo(xx,yy): g.moveTo(xx,yy); }); g.stroke(); g.globalAlpha=1; }
+  var vio=css("--violet"); col.paths.slice(0,12).forEach(function(p){ line(p.path, vio, Math.max(1.5,cs*0.12), 0.55); });
+  line(col.best, css("--ink"), Math.max(2.5,cs*0.26), 0.95);
+  g.strokeStyle=css("--coral"); g.lineWidth=Math.max(1.5,cs*0.12); col.fails.slice(0,30).forEach(function(q){ var xx=ox+(q%C+0.5)*cs, yy=oy+((q/C|0)+0.5)*cs, h=cs*0.28; g.beginPath(); g.moveTo(xx-h,yy-h); g.lineTo(xx+h,yy+h); g.moveTo(xx+h,yy-h); g.lineTo(xx-h,yy+h); g.stroke(); });
+  function dot(q,color){ var xx=ox+(q%C+0.5)*cs, yy=oy+((q/C|0)+0.5)*cs; g.fillStyle=color; g.beginPath(); g.arc(xx,yy,Math.max(4,cs*0.36),0,7); g.fill(); g.strokeStyle=cell; g.lineWidth=2; g.stroke(); }
+  dot(pb.s, css("--teal")); dot(pb.d, css("--coral")); }
+function toggleWall(ev){ var cv=$("cv"), rect=cv.getBoundingClientRect(), W=rect.width, cs=W/Math.max(pb.R,pb.C), ox=(W-cs*pb.C)/2, oy=(W-cs*pb.R)/2;
+  var c=Math.floor((ev.clientX-rect.left-ox)/cs), r=Math.floor((ev.clientY-rect.top-oy)/cs); if(r<0||c<0||r>=pb.R||c>=pb.C) return;
+  var k=r*pb.C+c; if(k===pb.s||k===pb.d) return; var ex=custom[probName]||(custom[probName]={}); ex[r+","+c]= pb.g[k]? 0 : 1; load(); }
+
+// ---------- charts (SVG, one axis each)
+var NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent){ var e=document.createElementNS(NS,tag); for(var k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+function axes(svg,W,H,m,xmax,ymin,ymax,yticks,ylab){ while(svg.firstChild) svg.removeChild(svg.firstChild);
+  var sx=function(x){return m.l+(W-m.l-m.r)*x/xmax;}, sy=function(y){return H-m.b-(H-m.t-m.b)*(y-ymin)/(ymax-ymin);};
+  yticks.forEach(function(t){ el("line",{x1:m.l,x2:W-m.r,y1:sy(t),y2:sy(t),stroke:css("--line"),"stroke-width":1},svg); var tx=el("text",{x:m.l-6,y:sy(t)+4,"text-anchor":"end"},svg); tx.textContent=t+(ylab||""); });
+  var xt=[0,Math.round(xmax/2),xmax]; xt.forEach(function(t){ var tx=el("text",{x:sx(t),y:H-m.b+16,"text-anchor":"middle"},svg); tx.textContent=t; });
+  return {sx:sx,sy:sy}; }
+function niceTicks(lo,hi,n){ var step=Math.pow(10,Math.floor(Math.log10((hi-lo)/n||1))); [1,2,5,10].some(function(f){ if((hi-lo)/(step*f)<=n){ step*=f; return true;} return false; });
+  var a=Math.floor(lo/step)*step, out=[]; for(var v=a; v<=hi+1e-9; v+=step) out.push(Math.round(v*100)/100); return out; }
+function poly(svg,pts,color,w,opacity,dash){ if(pts.length<1) return; var d=pts.map(function(p,i){return (i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1);}).join("");
+  el("path",{d:d,fill:"none",stroke:color,"stroke-width":w,"stroke-linejoin":"round","stroke-linecap":"round",opacity:opacity,"stroke-dasharray":dash||"none"},svg); }
+function sameProblemRuns(){ return runs.filter(function(r){return r.prob===probName;}); }
+function drawCharts(){ var list=sameProblemRuns(), xmax=Math.max(o.iters, 10); list.forEach(function(r){ xmax=Math.max(xmax,r.curve.length); });
+  var vals=[]; list.concat([{curve:col.curve}]).forEach(function(r){ r.curve.forEach(function(v){ if(v<Infinity) vals.push(v); }); }); if(opt) vals.push(opt);
+  var lo=vals.length? Math.min.apply(null,vals):0, hi=vals.length? Math.max.apply(null,vals):1; if(hi===lo){ hi=lo+2; lo=Math.max(0,lo-2); }
+  var ticks=niceTicks(lo,hi,4), svg=$("chBest"), W=520, H=230, m={l:46,r:12,t:12,b:26}, ax=axes(svg,W,H,m,xmax,ticks[0],ticks[ticks.length-1],ticks,"");
+  if(opt){ el("line",{x1:m.l,x2:W-m.r,y1:ax.sy(opt),y2:ax.sy(opt),stroke:css("--teal"),"stroke-width":2,"stroke-dasharray":"6 5"},svg); var t=el("text",{x:W-m.r,y:ax.sy(opt)-6,"text-anchor":"end",fill:css("--teal")},svg); t.textContent="BFS "+opt; }
+  function curvePts(c){ var pts=[]; c.forEach(function(v,i){ if(v<Infinity) pts.push([ax.sx(i+1),ax.sy(v)]); }); return pts; }
+  list.forEach(function(r){ if(r.id!==runId) poly(svg,curvePts(r.curve),css(RUNCOL[runs.indexOf(r)%4]),2,0.75); });
+  poly(svg,curvePts(col.curve),css("--ink"),3,1);
+  var s2=$("chSucc"), H2=190, ax2=axes(s2,W,H2,m,xmax,0,100,[0,50,100],"%");
+  list.forEach(function(r){ if(r.id!==runId) poly(s2,r.succ.map(function(v,i){return [ax2.sx(i+1),ax2.sy(v)];}),css(RUNCOL[runs.indexOf(r)%4]),2,0.75); });
+  poly(s2,col.succ.map(function(v,i){return [ax2.sx(i+1),ax2.sy(v)];}),css("--ink"),3,1);
+  var leg=$("runLegend"); leg.innerHTML='<span><i class="sw" style="background:var(--ink)"></i>اجرای فعلی</span>';
+  var tb=$("runTable"); tb.innerHTML= list.length? '<tr><th></th><th>α</th><th>β</th><th>ρ</th><th>Q</th><th>مورچه</th><th>تکرار</th><th>بهترین</th><th>فاصله</th><th>رسیده</th></tr>' : "";
+  list.forEach(function(r){ var c="var("+RUNCOL[runs.indexOf(r)%4]+")", avg=r.succ.reduce(function(a,b){return a+b;},0)/r.succ.length;
+    tb.insertAdjacentHTML("beforeend",'<tr><td><i class="sw" style="background:'+c+'"></i></td><td class="num">'+fmt(r.o.alpha)+'</td><td class="num">'+fmt(r.o.beta)+'</td><td class="num">'+fmt(r.o.rho)+'</td><td class="num">'+fmt(r.o.Q)+'</td><td class="num">'+r.o.ants+'</td><td class="num">'+r.o.iters+'</td><td class="num">'+fmt(r.best)+'</td><td class="num">'+(r.best<Infinity&&r.opt? fmt(100*(r.best-r.opt)/r.opt)+"%":"بدون مسیر")+'</td><td class="num">'+fmt(avg)+'%</td></tr>'); }); }
+
+// ---------- sweep bench
+var lastSweep=null;
+function sweep(){ var key=$("swParam").value, vals=$("swVals").value.split(/[,،\s]+/).map(Number).filter(function(v){return !isNaN(v);});
+  if(key==="rho") vals=vals.filter(function(v){return v>0&&v<1;}); if(key==="ants"||key==="iters") vals=vals.filter(function(v){return v>=1;}).map(Math.round);
+  if(!vals.length){ $("swNote").textContent="مقدار معتبری وارد نشده است."; return; }
+  var seeds=+$("swSeeds").value, jobs=[]; vals.forEach(function(v){ for(var s=1;s<=seeds;s++) jobs.push([v,s]); });
+  var res=vals.map(function(v){ return {v:v, gaps:[], found:0, succ:0, n:0}; }), base=Object.assign({},o), i=0, btn=$("swBtn"); btn.disabled=true; $("swNote").textContent="";
+  var nm={alpha:"α",beta:"β",rho:"ρ",Q:"Q",ants:"تعداد مورچه",iters:"تعداد تکرار"}[key];
+  $("swTitle").textContent="اثر "+nm+" روی «"+(NAMES[probName]||probName)+"»";
+  function chunk(){ var t0=performance.now(); while(i<jobs.length && performance.now()-t0<30){ var v=jobs[i][0], s=jobs[i][1], oo=Object.assign({},base); oo[key]=v;
+      var c=new Colony(pb,oo,s); for(var k=0;k<oo.iters;k++) c.iterate(); var r=res[vals.indexOf(v)]; r.n++; r.succ+=c.succ.reduce(function(a,b){return a+b;},0)/oo.iters;
+      if(c.bestLen<Infinity){ r.found++; if(opt) r.gaps.push(100*(c.bestLen-opt)/opt); } i++; }
+    $("swProg").style.width=(100*i/jobs.length)+"%";
+    if(i<jobs.length) setTimeout(chunk,0); else { btn.disabled=false; lastSweep={key:key,res:res,nm:nm}; drawSweep(lastSweep);
+      $("swNote").textContent=jobs.length+" اجرا انجام شد. بقیه‌ی پارامترها: α="+fmt(base.alpha)+"، β="+fmt(base.beta)+"، ρ="+fmt(base.rho)+"، Q="+fmt(base.Q)+"، "+base.ants+" مورچه، "+base.iters+" تکرار."; } }
+  chunk(); }
+function drawSweep(S){ var svg=$("chSweep"), W=760, H=300, m={l:52,r:16,t:16,b:40}, res=S.res, n=res.length;
+  var gaps=res.map(function(r){return r.gaps.length? r.gaps.reduce(function(a,b){return a+b;},0)/r.gaps.length : null;});
+  var ymax=Math.max(100, Math.max.apply(null, gaps.map(function(g){return g||0;}))); var ticks=niceTicks(0,ymax,5);
+  while(svg.firstChild) svg.removeChild(svg.firstChild);
+  var sx=function(i){return m.l+(W-m.l-m.r)*(i+0.5)/n;}, sy=function(y){return H-m.b-(H-m.t-m.b)*y/ticks[ticks.length-1];};
+  ticks.forEach(function(t){ el("line",{x1:m.l,x2:W-m.r,y1:sy(t),y2:sy(t),stroke:css("--line")},svg); var tx=el("text",{x:m.l-6,y:sy(t)+4,"text-anchor":"end"},svg); tx.textContent=t+"%"; });
+  res.forEach(function(r,i){ var tx=el("text",{x:sx(i),y:H-m.b+20,"text-anchor":"middle",fill:css("--ink")},svg); tx.textContent=r.v; });
+  var bw=Math.min(46,(W-m.l-m.r)/n*0.45);
+  res.forEach(function(r,i){ var f=100*r.found/r.n; el("rect",{x:sx(i)-bw/2,y:sy(f),width:bw,height:Math.max(0,sy(0)-sy(f)),rx:4,fill:css("--violet"),opacity:0.35},svg); });
+  function series(vals,color){ var pts=[]; vals.forEach(function(v,i){ if(v!=null) pts.push([sx(i),sy(v)]); }); poly(svg,pts,color,3,1);
+    pts.forEach(function(p){ el("circle",{cx:p[0],cy:p[1],r:6,fill:color,stroke:css("--panel"),"stroke-width":2},svg); }); }
+  series(gaps,css("--amber")); series(res.map(function(r){return r.succ/r.n;}),css("--teal"));
+  var tb=$("swTable"); tb.innerHTML='<tr><th>'+S.nm+'</th><th>فاصله تا بهینه</th><th>مسیر پیدا شد</th><th>مورچه‌های رسیده</th><th>اجرا</th></tr>';
+  res.forEach(function(r,i){ tb.insertAdjacentHTML("beforeend",'<tr><td class="num">'+r.v+'</td><td class="num">'+(gaps[i]==null?"-":fmt(gaps[i])+"%")+'</td><td class="num">'+fmt(100*r.found/r.n)+'%</td><td class="num">'+fmt(r.succ/r.n)+'%</td><td class="num">'+r.n+'</td></tr>'); }); }
+
+setupControls(); load();
+</script>
