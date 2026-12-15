@@ -96,9 +96,10 @@ After the last iteration, the shortest path seen during the whole run is returne
 **Choosing the next cell** — the probability that an ant moves to neighbour *j*:
 
 $$
-P(j)=\frac{\tau_j^{\,\alpha}\cdot\eta_j^{\,\beta}}{\sum_{k\in N}\tau_k^{\,\alpha}\cdot\eta_k^{\,\beta}},
+P(j)=\frac{\tau_j^\alpha \cdot \eta_j^\beta}
+{\sum_{k\in N}\tau_k^\alpha \cdot \eta_k^\beta},
 \qquad
-\eta_j=\frac{1}{\operatorname{manhattan}(j,\text{dest})+1}
+\eta_j=\frac{1}{d_{\text{Manhattan}}(j,\text{dest})+1}
 $$
 
 **Updating pheromone** — once per iteration, after all ants have finished:
