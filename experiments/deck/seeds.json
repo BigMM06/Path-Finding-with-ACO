@@ -1,0 +1,299 @@
+{
+ "open_10x10|main": {
+  "seed": 1,
+  "L": 18,
+  "mean": 18.1,
+  "found": 100,
+  "meanGap": 0.6,
+  "succ": 98.2,
+  "opt": 18
+ },
+ "open_10x10|rho01": {
+  "seed": 1,
+  "L": 18,
+  "mean": 18,
+  "found": 100,
+  "meanGap": 0,
+  "succ": 97.6,
+  "opt": 18
+ },
+ "open_10x10|tuned": {
+  "seed": 1,
+  "L": 18,
+  "mean": 18,
+  "found": 100,
+  "meanGap": 0,
+  "succ": 94.5,
+  "opt": 18
+ },
+ "wall_gap_15x15|main": {
+  "seed": 10,
+  "L": 66,
+  "mean": 63.7,
+  "found": 100,
+  "meanGap": 59.3,
+  "succ": 75.8,
+  "opt": 40
+ },
+ "wall_gap_15x15|rho01": {
+  "seed": 2,
+  "L": 44,
+  "mean": 44.9,
+  "found": 100,
+  "meanGap": 12.2,
+  "succ": 67.8,
+  "opt": 40
+ },
+ "wall_gap_15x15|tuned": {
+  "seed": 1,
+  "L": 42,
+  "mean": 41,
+  "found": 100,
+  "meanGap": 2.5,
+  "succ": 31.8,
+  "opt": 40
+ },
+ "u_trap_20x20|main": {
+  "seed": 15,
+  "L": 40,
+  "mean": 40.8,
+  "found": 100,
+  "meanGap": 45.7,
+  "succ": 92.2,
+  "opt": 28
+ },
+ "u_trap_20x20|rho01": {
+  "seed": 2,
+  "L": 32,
+  "mean": 32.3,
+  "found": 100,
+  "meanGap": 15.4,
+  "succ": 81.8,
+  "opt": 28
+ },
+ "u_trap_20x20|tuned": {
+  "seed": 1,
+  "L": 30,
+  "mean": 29.9,
+  "found": 100,
+  "meanGap": 6.8,
+  "succ": 37.6,
+  "opt": 28
+ },
+ "random_20x20|main": {
+  "seed": 14,
+  "L": 62,
+  "mean": 61.2,
+  "found": 65,
+  "meanGap": 61.1,
+  "succ": 33.2,
+  "opt": 38
+ },
+ "random_20x20|rho01": {
+  "seed": 6,
+  "L": 52,
+  "mean": 51.1,
+  "found": 65,
+  "meanGap": 34.4,
+  "succ": 28.5,
+  "opt": 38
+ },
+ "random_20x20|tuned": {
+  "seed": 4,
+  "L": 40,
+  "mean": 39.1,
+  "found": 100,
+  "meanGap": 2.9,
+  "succ": 18.6,
+  "opt": 38
+ },
+ "maze_15x15|main": {
+  "seed": 1,
+  "L": 76,
+  "mean": 76,
+  "found": 100,
+  "meanGap": 0,
+  "succ": 98.3,
+  "opt": 76
+ },
+ "maze_15x15|rho01": {
+  "seed": 1,
+  "L": 76,
+  "mean": 76,
+  "found": 100,
+  "meanGap": 0,
+  "succ": 97.9,
+  "opt": 76
+ },
+ "maze_15x15|tuned": {
+  "seed": 1,
+  "L": 76,
+  "mean": 76,
+  "found": 100,
+  "meanGap": 0,
+  "succ": 91.3,
+  "opt": 76
+ },
+ "random_30x30|main": {
+  "seed": 1,
+  "L": null,
+  "mean": null,
+  "found": 0,
+  "meanGap": null,
+  "succ": 0,
+  "opt": 58
+ },
+ "random_30x30|rho01": {
+  "seed": 1,
+  "L": null,
+  "mean": null,
+  "found": 0,
+  "meanGap": null,
+  "succ": 0,
+  "opt": 58
+ },
+ "random_30x30|tuned": {
+  "seed": 18,
+  "L": 80,
+  "mean": 80.4,
+  "found": 80,
+  "meanGap": 38.6,
+  "succ": 0.6,
+  "opt": 58
+ },
+ "u_trap_20x20|alpha0": {
+  "seed": 4,
+  "L": 44,
+  "mean": 44.7,
+  "found": 100,
+  "meanGap": 59.6,
+  "succ": 3.6,
+  "opt": 28
+ },
+ "u_trap_20x20|alpha1": {
+  "seed": 15,
+  "L": 40,
+  "mean": 40.8,
+  "found": 100,
+  "meanGap": 45.7,
+  "succ": 92.2,
+  "opt": 28
+ },
+ "u_trap_20x20|alpha5": {
+  "seed": 9,
+  "L": 56,
+  "mean": 57.4,
+  "found": 100,
+  "meanGap": 105,
+  "succ": 94.7,
+  "opt": 28
+ },
+ "u_trap_20x20|beta0": {
+  "seed": 15,
+  "L": 60,
+  "mean": 62.6,
+  "found": 100,
+  "meanGap": 123.6,
+  "succ": 77.9,
+  "opt": 28
+ },
+ "u_trap_20x20|beta2": {
+  "seed": 15,
+  "L": 40,
+  "mean": 40.8,
+  "found": 100,
+  "meanGap": 45.7,
+  "succ": 92.2,
+  "opt": 28
+ },
+ "u_trap_20x20|beta5": {
+  "seed": 12,
+  "L": 40,
+  "mean": 40.1,
+  "found": 100,
+  "meanGap": 43.2,
+  "succ": 92.9,
+  "opt": 28
+ },
+ "u_trap_20x20|rho0.1": {
+  "seed": 2,
+  "L": 32,
+  "mean": 32.3,
+  "found": 100,
+  "meanGap": 15.4,
+  "succ": 81.8,
+  "opt": 28
+ },
+ "u_trap_20x20|rho0.5": {
+  "seed": 15,
+  "L": 40,
+  "mean": 40.8,
+  "found": 100,
+  "meanGap": 45.7,
+  "succ": 92.2,
+  "opt": 28
+ },
+ "u_trap_20x20|rho0.9": {
+  "seed": 2,
+  "L": 48,
+  "mean": 48.9,
+  "found": 100,
+  "meanGap": 74.6,
+  "succ": 94.1,
+  "opt": 28
+ },
+ "wall_gap_15x15|ants5": {
+  "seed": 4,
+  "L": 72,
+  "mean": 72.9,
+  "found": 95,
+  "meanGap": 82.4,
+  "succ": 56.4,
+  "opt": 40
+ },
+ "wall_gap_15x15|ants10": {
+  "seed": 10,
+  "L": 66,
+  "mean": 63.7,
+  "found": 100,
+  "meanGap": 59.3,
+  "succ": 75.8,
+  "opt": 40
+ },
+ "wall_gap_15x15|ants40": {
+  "seed": 18,
+  "L": 44,
+  "mean": 44.3,
+  "found": 100,
+  "meanGap": 10.7,
+  "succ": 91.5,
+  "opt": 40
+ },
+ "random_30x30|ants10": {
+  "seed": 1,
+  "L": null,
+  "mean": null,
+  "found": 0,
+  "meanGap": null,
+  "succ": 0,
+  "opt": 58
+ },
+ "random_30x30|ants100": {
+  "seed": 2,
+  "L": 86,
+  "mean": 88.7,
+  "found": 90,
+  "meanGap": 52.9,
+  "succ": 52,
+  "opt": 58
+ },
+ "random_30x30|ants1000": {
+  "seed": 1,
+  "L": 58,
+  "mean": 58.5,
+  "found": 100,
+  "meanGap": 0.9,
+  "succ": 91.4,
+  "opt": 58
+ }
+}
