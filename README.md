@@ -47,7 +47,6 @@ Virtual ants walk from the start towards the destination and pick every step at 
 
 Every ant step and every pheromone update is recorded, so a finished run can be replayed forward and backward in an interactive Matplotlib viewer. The repository also contains the final-project presentation, a browser-based live lab, ten ready-to-run test cases with exact optimal lengths, and the results of a 1,680-run parameter study.
 
-> [!NOTE]
 > On an unweighted grid, plain BFS is faster and always optimal. This project is a study of ACO itself: how its parameters shape the search, where it works well and where it struggles.
 
 ## Features
@@ -187,14 +186,14 @@ Several shortest paths exist here, so your path may differ. When the search fini
 
 ### Run a bundled test case
 
-Each case in `Presentation/6-تست‌کیس‌ها/` is a ready-made input file, so there is nothing to type:
+Each case in `Presentation/test-cases/` is a ready-made input file, so there is nothing to type:
 
 ```bash
 # macOS / Linux / Git Bash
-python Main.py < Presentation/6-*/case_04.txt
+python Main.py < Presentation/test-cases/case_04.txt
 
 # Windows PowerShell
-Get-Content Presentation\6-*\case_04.txt | python Main.py
+Get-Content Presentation\test-cases\case_04.txt | python Main.py
 ```
 
 The `6-*` wildcard matches the Persian folder name, so you do not have to type it. The input format is:
@@ -226,7 +225,7 @@ After the search, a Matplotlib window replays the whole run, one recorded step a
 
 **Status values:** `Started`, `Moving`, `No valid moves` (boxed in by walls), `Loop detected` (every free neighbour already visited), `Reached destination`, `Pheromones updated` (end of an iteration).
 
-**Buttons**
+### Buttons
 
 | Button | Action |
 | :-- | :-- |
@@ -260,7 +259,7 @@ algorithm = ACO.ACO(
 | `evaporation_rate` | ρ | Share of pheromone lost per iteration | Forgets alternative routes faster | 0.1 |
 | `Q` | Q | Pheromone deposit constant (`Q / L` per move) | Scales the reinforcement | 100 |
 
-**Presets**
+### Presets
 
 | Preset | α | β | ρ | Q | ants | iterations |
 | :-- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -270,7 +269,7 @@ algorithm = ACO.ACO(
 
 <sub>\* Iterations were not part of the tuned combination and stay at the original value.</sub>
 
-**Tips from the experiments**
+### Tips from the experiments
 
 - Low `α` and `ρ` keep the colony exploring; `α = 0.5` and `ρ = 0.1` worked best in the study.
 - Large, obstacle-dense grids need a large `β` or hundreds of ants — the hardest 30×30 problem was solved reliably only with `β ≥ 10` or 500+ ants.
@@ -314,15 +313,13 @@ show_visualization(problem, aco)           # optional: open the replay viewer
 ├── Presentation/
 │   ├── Slidshow.html          # 33-slide final presentation (Persian)
 │   ├── lab.html               # Live ACO lab that runs in the browser
-│   ├── راهنما.pdf              # Preparation guide (Persian)
-│   ├── متن ارائه.pdf           # Talk script (Persian)
-│   └── 6-تست‌کیس‌ها/           # 10 test cases + benchmark notes
+│   └── test-cases/           # 10 test cases + benchmark notes
 └── README.md
 ```
 
 ## Test cases
 
-Ten input files live in [`Presentation/6-تست‌کیس‌ها/`](Presentation/6-%D8%AA%D8%B3%D8%AA%E2%80%8C%DA%A9%DB%8C%D8%B3%E2%80%8C%D9%87%D8%A7/). The optimal lengths were computed with BFS and double-checked against the notes in [`test_cases.txt`](Presentation/6-%D8%AA%D8%B3%D8%AA%E2%80%8C%DA%A9%DB%8C%D8%B3%E2%80%8C%D9%87%D8%A7/test_cases.txt).
+Ten input files live in [`Presentation/test-cases/`](Presentation/test-cases/). The optimal lengths were computed with BFS and double-checked against the notes in [`test_cases.txt`](Presentation/test-cases/test_cases.txt).
 
 | # | File | Grid | Blocked | Optimal | What it tests |
 | :-: | :-- | :-: | :-: | :-: | :-- |
@@ -349,7 +346,7 @@ The study asks: *how close does ACO get to the true shortest path, and how do it
 - **Tested ranges** — α 0–10 · β 0–15 · ρ 0.01–0.99 · Q 0.01–10,000 · ants 5–1,000 · iterations 10–500 (the widest ranges only on the two hardest problems).
 - **Metrics** — *gap to optimal* (extra length relative to the BFS path; `0%` is optimal), *path found* (share of runs in which at least one ant arrived) and *arrival rate* (share of ants that reached the destination; the rest were dropped in dead ends).
 
-**Gap to optimal, averaged over 10 runs**
+### Gap to optimal, averaged over 10 runs
 
 | Problem | Optimal | Original defaults¹ | Tuned² |
 | :-- | :-: | :-: | :-: |
@@ -362,7 +359,7 @@ The study asks: *how close does ACO get to the true shortest path, and how do it
 
 <sub>¹ α = 1, β = 2, ρ = 0.5, Q = 100, 10 ants, 50 iterations. ² α = 0.5, β = 3, ρ = 0.1, Q = 10, 40 ants; other settings as in the original defaults. "—" means the problem was not part of the tuned comparison. The current `Main.py` uses yet another configuration (see [Configuration](#configuration)) that was not part of this study.</sub>
 
-**What we learned**
+### What we learned
 
 1. **Balance exploration and exploitation.** Small `α` and `ρ` preserve the colony's ability to explore; larger values lock it onto the first route it finds.
 2. **The distance heuristic helps, it does not solve.** A large `β` is useful on random grids but misleads ants into U-shaped traps.
@@ -387,8 +384,6 @@ GitHub shows `.html` files as source code — clone or download the repository a
 | :-- | :-- |
 | [`Slidshow.html`](Presentation/Slidshow.html) | 33-slide final presentation (Persian). `←` `→` or `Space` to navigate, `Home` / `End` to jump, `F` for full screen. |
 | [`lab.html`](Presentation/lab.html) | **Live lab** — the same algorithm in the browser. Change α, β, ρ, Q, ants, iterations, speed and seed while it runs, click cells to add or remove walls, watch charts update, compare up to four runs and sweep one parameter over several values and seeds. |
-| [`راهنما.pdf`](Presentation/%D8%B1%D8%A7%D9%87%D9%86%D9%85%D8%A7.pdf) | 16-page preparation guide (Persian): concepts, formulas with numeric examples, code walkthrough, results and their causes, limitations and likely questions. |
-| [`متن ارائه.pdf`](Presentation/%D9%85%D8%AA%D9%86%20%D8%A7%D8%B1%D8%A7%D8%A6%D9%87.pdf) | 12-page script for the four-part, roughly 25-minute talk (Persian). |
 
 ## Team
 
