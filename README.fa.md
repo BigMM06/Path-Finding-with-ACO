@@ -108,9 +108,10 @@ flowchart TD
 **انتخاب خانه‌ی بعدی** — احتمال اینکه مورچه به همسایه‌ی *j* برود:
 
 $$
-P(j)=\frac{\tau_j^{\,\alpha}\cdot\eta_j^{\,\beta}}{\sum_{k\in N}\tau_k^{\,\alpha}\cdot\eta_k^{\,\beta}},
+P(j)=\frac{\tau_j^\alpha \cdot \eta_j^\beta}
+{\sum_{k\in N}\tau_k^\alpha \cdot \eta_k^\beta},
 \qquad
-\eta_j=\frac{1}{\operatorname{manhattan}(j,\text{dest})+1}
+\eta_j=\frac{1}{d_{\text{Manhattan}}(j,\text{dest})+1}
 $$
 
 **به‌روزرسانی فرومون** — یک بار در هر تکرار، پس از تمام شدن همه‌ی مورچه‌ها:
